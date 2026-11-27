@@ -297,11 +297,11 @@
       </div>
       <label>Folder on the server<input id="autoBackupFolder" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="D:\Backups\NewsReview"></label>
       <label>Backups to keep (0 keeps all)<input id="autoBackupKeep" type="number" min="0" max="1000" step="1" required inputmode="numeric"></label>
+      <p class="muted auto-backup-note">Each backup is the same ZIP as Download Backup, named newsreview-backup-YYYYMMDD-HHMMSS.zip. The folder is on the computer running NewsReview; a network share works when NewsReview's account can write to it. Times use the server's clock<span id="autoBackupTimeZone"></span>. Only the newest backups are kept: older files with that name pattern are deleted, and other files in the folder are left alone. A backup missed while NewsReview was stopped is made when it starts again.</p>
       <p id="autoBackupStatus" class="auto-backup-status" aria-live="polite"></p>
-      <p id="autoBackupError" class="error" role="alert"></p>
-      <p class="muted">Each backup is the same ZIP as Download Backup, named newsreview-backup-YYYYMMDD-HHMMSS.zip. The folder is on the computer running NewsReview; a network share works when NewsReview's account can write to it. Times use the server's clock<span id="autoBackupTimeZone"></span>. Only the newest backups are kept: older files with that name pattern are deleted, and other files in the folder are left alone. A backup missed while NewsReview was stopped is made when it starts again.</p>
+      <p id="autoBackupError" class="error auto-backup-error" role="alert"></p>
     </div>
-    <div class="dialog-actions"><button type="button" id="autoBackupRun">Back Up Now</button><button type="button" id="autoBackupCancel" data-close="autoBackupDialog">Cancel</button><button type="submit" id="autoBackupSave" class="primary">Save</button></div>
+    <div class="dialog-actions"><button type="button" id="autoBackupRun" class="dialog-extra">Back Up Now</button><button type="button" id="autoBackupCancel" data-close="autoBackupDialog">Cancel</button><button type="submit" id="autoBackupSave" class="primary">Save</button></div>
   </form></dialog>
   <dialog id="restoreDialog"><form method="dialog" id="restoreForm" class="dialog-layout">
     <div class="dialog-heading"><h2>Restore Backup</h2></div>

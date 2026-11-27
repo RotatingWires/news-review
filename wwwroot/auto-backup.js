@@ -55,7 +55,7 @@ export class AutoBackup {
     $('#autoBackupStatus').textContent = [
       state.lastSuccessAt ? `Last backup: ${state.lastFile}, ${formatTime(state.lastSuccessAt)}.` : 'No automatic backup has been saved yet.',
       state.nextRunAt ? `Next backup: ${formatTime(state.nextRunAt)}.` : 'Automatic backups are off.'
-    ].join(' ');
+    ].join('\n');
     $('#autoBackupError').textContent = state.lastError ?? '';
     this.showFrequency();
     syncDropdowns($('#autoBackupDialog'));

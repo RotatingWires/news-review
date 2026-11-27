@@ -446,7 +446,11 @@ button.default-button { font-weight: 700; padding: 6px 16px; box-shadow: 0 0 0 1
 .auto-backup-schedule { display: flex; flex-wrap: wrap; gap: 10px; }
 .auto-backup-schedule > label { flex: 1 1 140px; min-width: 0; }
 .auto-backup-schedule > label[hidden] { display: none; }
-.auto-backup-status { font-weight: 700; overflow-wrap: anywhere; }
+.auto-backup-body { gap: 7px; }
+.auto-backup-note { font-size: 12px; margin-top: 4px; }
+.auto-backup-status { margin-top: 4px; font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
+.auto-backup-error:empty { display: none; }
+#autoBackupDialog .dialog-extra { margin-right: auto; }
 .first-run-body { line-height: 1.5; }
 .first-run-body p { margin: 0; }
 

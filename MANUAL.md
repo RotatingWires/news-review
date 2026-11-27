@@ -1,7 +1,7 @@
 > [!WARNING]
 > This project is fully vibecoded, probably inefficient, but it does what I wanted lol
 
-# NewsReview v1.2.0
+# NewsReview v1.2.1
 
 A small self-hosted news reader for whatever you want to follow. Choose sources, describe your interests, and let a local model or OpenRouter review the stories. NewsReview ships without bundled sources or preset interests: add the feeds and websites you want to follow, then describe what matters to you.
 
@@ -661,7 +661,11 @@ For verification, run `dotnet build` (no warnings expected), the unit/integratio
 
 ## Release notes
 
-Current release: **v1.2.0**.
+Current release: **v1.2.1**.
+
+### v1.2.1
+
+- The Automatic Backups dialog has the same layout and width in TaskList, NewsReview, and SpendTracker: labels above their boxes, Frequency, Day, and Time in one row, and the last and next backup on their own lines below the explanation, just above the buttons.
 
 ### v1.2.0
 
