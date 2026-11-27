@@ -15,6 +15,7 @@ static class Transfer
     const long MaxDatabase = 1024L * 1024 * 1024;
     static readonly string[] Tables = ["sources", "settings", "stories", "runs"];
     const string Format = "newsreview-backup";
+    public const string FilePrefix = "newsreview-backup-";
     // Markers left by releases that seeded bundled sources. Existing databases and their
     // backups still contain them; they are restored as-is and otherwise unused.
     static readonly HashSet<string> LegacyMarkers = ["sources_seeded", "source_additions_0411", "source_additions_048",

@@ -287,8 +287,11 @@ app.MapGet("/api/backup", () =>
         throw;
     }
     var stream = new FileStream(output, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.DeleteOnClose);
-    return Results.Stream(stream, "application/zip", "newsreview-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".zip");
+    return Results.Stream(stream, "application/zip", AutoBackup.FileName(Transfer.FilePrefix));
 });
+var autoBackup = new AutoBackup(Path.Combine(DataDirectory(app.Services), "auto-backup.json"), Transfer.FilePrefix,
+    (path, cancellationToken) => Task.Run(() => Transfer.CreateArchive(store, path), cancellationToken), app.Logger);
+autoBackup.MapEndpoints(app.MapGroup("/api"));
 app.MapGet("/api/overview", () =>
 {
     var overview = store.Overview();
@@ -551,6 +554,7 @@ if (app.Configuration["NewsReview:Scheduler"] != "false")
     _ = Task.Run(() => collector.Schedule(app.Lifetime.ApplicationStopping));
 app.Lifetime.ApplicationStopping.Register(collector.Stop);
 
+_ = autoBackup.RunSchedule(app.Lifetime.ApplicationStopping);
 app.Run();
 return 0;
 

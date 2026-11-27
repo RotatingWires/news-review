@@ -1,7 +1,7 @@
 > [!WARNING]
 > This project is fully vibecoded, probably inefficient, but it does what I wanted lol
 
-# NewsReview v1.1.2
+# NewsReview v1.2.0
 
 A self-hosted news aggregator that collects your chosen sources and uses a local model or OpenRouter to review and summarize stories. Browse daily tiles, search your archive, and bookmark articles; SQLite keeps the history.
 
@@ -31,7 +31,7 @@ You can collect without a model: stories show source excerpts marked **awaiting 
 
 Automatic collection initially runs **every 24 hours**. Change **Settings > Collection & History > Collect every (hours)** to any whole-number interval from 1 to 8760, such as 3 hours. Overdue work catches up about 20 seconds after startup. To set up without automatic collection, run `dotnet run --no-scheduler`. Only one process should use a data directory.
 
-Data lives in `./data` (or `--data-dir`); runtime logs use `./logs/console.log`, matching TaskList. Only one log file is kept: it truncates in place when the next entry would exceed 10 MiB. Back up through **File > Import/Export...**.
+Data lives in `./data` (or `--data-dir`); runtime logs use `./logs/console.log`, matching TaskList. Only one log file is kept: it truncates in place when the next entry would exceed 10 MiB. Back up through **File > Import/Export...**, or use **File > Automatic Backups...** to have NewsReview save one to a folder on the server every hour, day, or week, keeping the newest few ([details](MANUAL.md#automatic-backups)).
 
 ## Security and privacy
 
@@ -63,7 +63,7 @@ Save model API keys in **Settings > AI > API Key**. They are stored separately i
 
 `.env` files are not loaded automatically. `NEWSREVIEW_MODEL_API_KEY` remains an optional fallback for compatible servers/OpenRouter without a saved key. A saved provider/server key takes priority. Removing a saved key reveals that fallback if present; changing an environment variable still requires restarting the process.
 
-Database exports and recovery ZIPs contain private reading history/preferences and are unencrypted. Restoring a ZIP replaces the dataset; the app first saves a recovery ZIP. Do not delete the data directory while the app runs or copy only a live SQLite main file; use the [backup and restore instructions](MANUAL.md#import-and-export).
+Database exports, automatic backups, and recovery ZIPs contain private reading history/preferences and are unencrypted. Restoring a ZIP replaces the dataset; the app first saves a recovery ZIP. Do not delete the data directory while the app runs or copy only a live SQLite main file; use the [backup and restore instructions](MANUAL.md#import-and-export).
 
 See the manual for [model setup](MANUAL.md#connect-your-own-model), [configuration](MANUAL.md#data-configuration-and-logging), [service installation](MANUAL.md#run-as-a-service), and [troubleshooting](MANUAL.md#troubleshooting).
 

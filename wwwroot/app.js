@@ -3,6 +3,7 @@ import { syncDropdowns } from './dropdowns.js';
 import { Feed } from './feed.js';
 import { Settings } from './settings.js';
 import { Transfer } from './transfer.js';
+import { AutoBackup } from './auto-backup.js';
 
 import { $, el, api, busy, notify, formatTime, setConnectionStatus, setDefaultStatus, dismissStatus, closeMenus, toggleMenu, menuItem, menuSeparator, $$ } from './shared.js';
 
@@ -49,6 +50,7 @@ class App {
     this.feed = new Feed(this);
     this.settings = new Settings(this);
     this.transfer = new Transfer(this);
+    this.autoBackup = new AutoBackup(this);
     this.pollTimer = null;
     this.syncInFlight = false;
     this.unconfirmedRefresh = null;

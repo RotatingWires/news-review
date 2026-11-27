@@ -31,6 +31,7 @@
           <button type="button" id="refreshMenuItem" role="menuitem"><span></span><span class="menu-label">Refresh</span></button>
           <div class="menu-separator" role="separator"></div>
           <button type="button" id="transferNav" role="menuitem"><span></span><span class="menu-label">Import/Export...</span></button>
+          <button type="button" id="autoBackupNav" role="menuitem"><span></span><span class="menu-label">Automatic Backups...</span></button>
           <div class="menu-separator" role="separator"></div>
           <button type="button" id="logout" role="menuitem"><span></span><span class="menu-label">Log Out</span></button>
           <div class="menu-separator" role="separator"></div>
@@ -264,7 +265,7 @@
     <div class="dialog-heading"><h2>About NewsReview</h2></div>
     <div class="dialog-body help-content">
       <p>A self-hosted news reader. It collects stories from the feeds and websites you add under Settings &gt; Sources, and your configured AI model filters, scores, summarizes, and tags them by your interests and editorial guidance.</p>
-      <p><strong>Tips:</strong> add a homepage, news section, category page, or feed that lists many articles, not a single article, and use Preview stories before saving. Without a model, stories are still collected; Review Pending runs the AI stage later. File &gt; Import/Export... backs up everything except your password and saved model keys. MANUAL.md has the full guide.</p>
+      <p><strong>Tips:</strong> add a homepage, news section, category page, or feed that lists many articles, not a single article, and use Preview stories before saving. Without a model, stories are still collected; Review Pending runs the AI stage later. File &gt; Import/Export... backs up everything except your password and saved model keys, and File &gt; Automatic Backups... saves a backup on a schedule. MANUAL.md has the full guide.</p>
       <p>about.lehighradio.com<br><span id="helpVersion">NewsReview</span></p>
     </div>
     <div class="dialog-actions"><button type="button" data-close="helpDialog">OK</button></div>
@@ -284,6 +285,23 @@
       <input id="backupFile" type="file" accept=".zip,application/zip" hidden>
     </div>
     <div class="dialog-actions"><button type="button" data-close="transferDialog">OK</button></div>
+  </form></dialog>
+  <dialog id="autoBackupDialog"><form method="dialog" id="autoBackupForm" class="dialog-layout">
+    <div class="dialog-heading"><h2>Automatic Backups</h2></div>
+    <div class="dialog-body auto-backup-body">
+      <label class="checkbox"><input class="retro-check" type="checkbox" id="autoBackupEnabled"> Save a backup automatically</label>
+      <div class="auto-backup-schedule">
+        <label>Frequency<select id="autoBackupFrequency"><option value="hourly">Every hour</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></label>
+        <label id="autoBackupDayField">Day<select id="autoBackupDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label>
+        <label><span id="autoBackupTimeLabel">Time</span><input id="autoBackupTime" type="time" required></label>
+      </div>
+      <label>Folder on the server<input id="autoBackupFolder" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="D:\Backups\NewsReview"></label>
+      <label>Backups to keep (0 keeps all)<input id="autoBackupKeep" type="number" min="0" max="1000" step="1" required inputmode="numeric"></label>
+      <p id="autoBackupStatus" class="auto-backup-status" aria-live="polite"></p>
+      <p id="autoBackupError" class="error" role="alert"></p>
+      <p class="muted">Each backup is the same ZIP as Download Backup, named newsreview-backup-YYYYMMDD-HHMMSS.zip. The folder is on the computer running NewsReview; a network share works when NewsReview's account can write to it. Times use the server's clock<span id="autoBackupTimeZone"></span>. Only the newest backups are kept: older files with that name pattern are deleted, and other files in the folder are left alone. A backup missed while NewsReview was stopped is made when it starts again.</p>
+    </div>
+    <div class="dialog-actions"><button type="button" id="autoBackupRun">Back Up Now</button><button type="button" id="autoBackupCancel" data-close="autoBackupDialog">Cancel</button><button type="submit" id="autoBackupSave" class="primary">Save</button></div>
   </form></dialog>
   <dialog id="restoreDialog"><form method="dialog" id="restoreForm" class="dialog-layout">
     <div class="dialog-heading"><h2>Restore Backup</h2></div>

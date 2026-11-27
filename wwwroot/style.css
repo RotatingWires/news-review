@@ -442,6 +442,11 @@ button.default-button { font-weight: 700; padding: 6px 16px; box-shadow: 0 0 0 1
 
 /* The first-start backup prompt, the same box as TaskList's. */
 #firstRunDialog { width: min(460px, calc(100vw - 24px)); font-size: 16px; }
+#autoBackupDialog { width: min(520px, calc(100vw - 24px)); }
+.auto-backup-schedule { display: flex; flex-wrap: wrap; gap: 10px; }
+.auto-backup-schedule > label { flex: 1 1 140px; min-width: 0; }
+.auto-backup-schedule > label[hidden] { display: none; }
+.auto-backup-status { font-weight: 700; overflow-wrap: anywhere; }
 .first-run-body { line-height: 1.5; }
 .first-run-body p { margin: 0; }
 

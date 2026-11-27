@@ -1,7 +1,7 @@
 > [!WARNING]
 > This project is fully vibecoded, probably inefficient, but it does what I wanted lol
 
-# NewsReview v1.1.2
+# NewsReview v1.2.0
 
 A small self-hosted news reader for whatever you want to follow. Choose sources, describe your interests, and let a local model or OpenRouter review the stories. NewsReview ships without bundled sources or preset interests: add the feeds and websites you want to follow, then describe what matters to you.
 
@@ -53,6 +53,7 @@ src/
   SignInKeys.cs           where the sign-in keys live and how they are encrypted (the same file in all four apps)
   SingleFileLogger.cs     single-file logging with in-place 10 MiB truncation (the same file in all four apps)
   Onboarding.cs           first-start backup reminder marker (the same file as TaskList's and SpendTracker's)
+  AutoBackup.cs           File > Automatic Backups...: schedule, saving ZIPs to a server folder, keeping the newest (the same file as TaskList's and SpendTracker's)
   Hosting/
     Auth.cs               keeps the auth.json path and this run's setup token for the endpoints
   Storage/
@@ -88,6 +89,7 @@ wwwroot/
   feed.js                 tiles, search, dates, pagination and bookmarks
   settings.js             interests, topics, sources, AI and scheduling controls
   transfer.js             browser ZIP download/upload and restore confirmation
+  auto-backup.js          File > Automatic Backups... dialog
   dropdowns.js            shared Win95 single-select and editable category menus
   icons/                  favicon.svg, favicon.ico, and touch-180/192/512.png, the same names in every app
 tests/
@@ -455,6 +457,7 @@ data/
   model-credentials.json  saved model API keys, encrypted with data/keys, excluded from exports
   keys/                 sign-in cookie keys, encrypted (DPAPI on Windows, a systemd credential on Linux), excluded from exports
   backups/              recovery ZIPs written before each restore
+  auto-backup.json      automatic backup schedule, folder, and last result, excluded from exports
 logs/
   console.log          application/HTTP logs, one file up to 10 MiB
 ```
@@ -538,6 +541,24 @@ If DevTools reports `net::ERR_BLOCKED_BY_CLIENT`, the request was blocked on the
 
 Restore and reset change a dataset revision: other tabs refresh before making further writes. After an interrupted upload response, the UI reloads actual server data and reports that the restore could not be confirmed instead of retrying it automatically. Recovery ZIPs can be restored through the same dialog. The offline SQLite backup command remains available for larger datasets.
 
+### Automatic backups
+
+**File > Automatic Backups...**, right after Import/Export..., saves the same ZIP as Download Backup, under the same `newsreview-backup-YYYYMMDD-HHMMSS.zip` name, to a folder on the computer running NewsReview. TaskList and SpendTracker have the same dialog.
+
+| Setting | Meaning |
+| --- | --- |
+| Save a backup automatically | Turns the schedule on or off. Back Up Now works either way. |
+| Frequency | Every hour, every day, or every week. Every week also asks for the day. |
+| Time | When the backup runs, on the server's clock (the dialog names its time zone). Every hour uses only the minutes: 02:15 means a quarter past each hour. |
+| Folder on the server | A full path such as `D:\Backups\NewsReview`, `\\nas\backups\NewsReview`, or `/srv/backups/newsreview`. NewsReview creates it if needed. A network share works when the account NewsReview runs as can write to it. |
+| Backups to keep | After each backup, all but this many of the newest `newsreview-backup-YYYYMMDD-HHMMSS.zip` files in the folder are deleted. 0 keeps every one. Files with any other name are never touched. |
+
+**Save** checks that NewsReview can write to the folder, and refuses with the reason if it cannot. **Back Up Now** saves the settings shown and makes a backup straight away, which is a quick way to test them. Below the settings the dialog shows the last backup's file and time, the next scheduled time, and the last error, if any. A backup is written under a temporary `.partial` name and renamed when complete. If NewsReview was stopped when a backup was due, it makes one as soon as it starts again. A failed backup is logged to `logs/console.log` and shown in the dialog; the next try is at the next scheduled time. Backups run alongside collection and review, like Download Backup.
+
+The settings and last result are kept in `data/auto-backup.json`, which backups never include, so restoring a backup on another computer does not start saving into this computer's folder. Like downloads, these ZIPs are unencrypted; choose a folder only you can read. Anyone signed in can choose the folder; NewsReview only ever writes and deletes `newsreview-backup-YYYYMMDD-HHMMSS.zip` files (and its own `.partial` and write-test files) there.
+
+The API matches TaskList's and SpendTracker's: `GET /api/auto-backup` returns `enabled`, `frequency` (`hourly`, `daily`, `weekly`), `time` (`HH:MM`), `day` (0 Sunday to 6 Saturday), `folder`, `keep`, `lastAttemptAt`, `lastSuccessAt`, `lastFile`, `lastError`, `nextRunAt` (null while off), and `timeZone`; `PUT /api/auto-backup` takes `{enabled, frequency, time, day, folder, keep}`, all required, and returns the same object or 400 with `{error}`; `POST /api/auto-backup/run` backs up now and returns the same object, or 500 with `{error}`.
+
 ### Offline SQLite backup and restore
 
 To create a consistent online backup, including while the app runs:
@@ -585,6 +606,7 @@ Use Safari's Share > Add to Home Screen on iPhone/iPad, or the browser's Install
 | Reviews stop with HTTP 400 | The model server rejected the requests. Check the JSON explanation in Recent runs or `logs/console.log`, and the model server console if only the status appears. Confirm provider/model/settings, test with a sample, then retry. Previously recorded generic errors cannot recover a discarded response body. |
 | A visible story does not match a time search | Times use the tile timestamp and browser timezone; dates use the publication day, falling back to collection day. Clear other filters and include filtered/duplicate coverage if necessary. |
 | A model change did not replace existing summaries/scores | Model/interest changes affect future reviews. Use Reassess History to queue the archive explicitly. |
+| Automatic backups say "cannot write" or fail | NewsReview saves as the account it runs as, not your browser sign-in. A Task Scheduler task or service account may not see a mapped drive letter or a network share: use the full `\\server\share\folder` path, give that account write access, and choose Back Up Now to test. The error is in the dialog and `logs/console.log`. |
 | Connection or storage error in the footer | Check the app process, address, logs, and data directory. A deleted running database requires stopping and restarting or restoring a backup; write actions are not replayed automatically. |
 
 ### Database startup errors and pooled drives
@@ -615,7 +637,7 @@ The automated suite needs only the .NET SDK:
 dotnet test tests/NewsReview.Tests
 ```
 
-It uses real temporary SQLite databases, the real application hosted in memory, and local HTTP fixtures for RSS, article pages, and Ollama/compatible/OpenRouter model responses. Tests cover parsing, extraction/excerpt fallback, settings/model validation, duplicate references, queue retries, idempotent/full/new-source collection, isolated review queues, interval scheduling, source failures, history/search/timezones, sorting and query plans, bookmarks, feedback, topics, model keys, ZIP restore validation and recovery, selective resets, authentication and sessions, origin checks, and static-file boundaries. `PythonCompatibility.json` holds outputs of the earlier Python release for URL canonicalization, URL joining, feed dates, and HTML text, so stored story URLs keep deduplicating. No tests contact live sources or require a real model.
+It uses real temporary SQLite databases, the real application hosted in memory, and local HTTP fixtures for RSS, article pages, and Ollama/compatible/OpenRouter model responses. Tests cover parsing, extraction/excerpt fallback, settings/model validation, duplicate references, queue retries, idempotent/full/new-source collection, isolated review queues, interval scheduling, source failures, history/search/timezones, sorting and query plans, bookmarks, feedback, topics, model keys, ZIP restore validation and recovery, automatic backups (refused settings, Back Up Now, keeping the newest, a backup missed while stopped, and the shared file name), selective resets, authentication and sessions, origin checks, and static-file boundaries. `PythonCompatibility.json` holds outputs of the earlier Python release for URL canonicalization, URL joining, feed dates, and HTML text, so stored story URLs keep deduplicating. No tests contact live sources or require a real model.
 
 Optional real-browser checks drive the actual frontend with Chromium through Playwright:
 
@@ -625,7 +647,7 @@ pwsh tests/NewsReview.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chro
 dotnet test tests/NewsReview.BrowserTests
 ```
 
-Browsers already installed by Playwright 1.60 for Python or Node are reused, so the install step can be skipped on such machines. They cover first-run setup and login, desktop/mobile reading, bookmarks, read markers, day navigation, keyword/date/time search, topics and relevance filters, sorting, interests, feed discovery, website preview, source health, new-source refresh, offline/reconnect handling and idle polling (with Playwright's test clock), AI providers, model keys, feedback and learned preferences, Stop review, duplicate purging, ZIP transfer, selective reset, and both Windows 95 themes. They write screenshots to the system temp folder and use temporary data. Playwright is a development-only tool, not a runtime dependency.
+Browsers already installed by Playwright 1.60 for Python or Node are reused, so the install step can be skipped on such machines. They cover first-run setup and login, desktop/mobile reading, bookmarks, read markers, day navigation, keyword/date/time search, topics and relevance filters, sorting, interests, feed discovery, website preview, source health, new-source refresh, offline/reconnect handling and idle polling (with Playwright's test clock), AI providers, model keys, feedback and learned preferences, Stop review, duplicate purging, ZIP transfer, Automatic Backups, selective reset, and both Windows 95 themes. They write screenshots to the system temp folder and use temporary data. Playwright is a development-only tool, not a runtime dependency.
 
 GitHub Actions builds the app and runs `tests/NewsReview.Tests` on every push. A real installed user model still needs its own connection and quality check.
 
@@ -639,7 +661,12 @@ For verification, run `dotnet build` (no warnings expected), the unit/integratio
 
 ## Release notes
 
-Current release: **v1.1.4**.
+Current release: **v1.2.0**.
+
+### v1.2.0
+
+- New **File > Automatic Backups...**: save the Download Backup ZIP to a folder on the server every hour, day, or week, keeping the newest few. A backup missed while NewsReview was stopped is made when it starts. The same dialog is in TaskList and SpendTracker.
+- Download Backup saves as `newsreview-backup-YYYYMMDD-HHMMSS.zip` again: the page only read a quoted file name, but the server sends it unquoted, so downloads were named `newsreview-backup.zip`. Automatic backups use the same name.
 
 ### v1.1.5
 

@@ -66,7 +66,8 @@ export class Transfer {
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;
-      link.download = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '')?.[1] || 'newsreview-backup.zip';
+      // ASP.NET quotes the name only when it has to, so the quotes are optional, as in TaskList and SpendTracker.
+      link.download = /filename="?([^";]+)"?/.exec(response.headers.get('Content-Disposition') || '')?.[1] || 'newsreview-backup.zip';
       document.body.append(link);
       link.click();
       link.remove();
